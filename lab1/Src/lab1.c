@@ -9,16 +9,43 @@ void SystemClock_Config(void);
   */
 int main(void)
 {
-  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
+/* Reset of all peripherals, Initializes the Flash interface and the Systick. */
   HAL_Init();
   /* Configure the system clock */
   SystemClock_Config();
+  
+//HAL_RCC_GPIOC_CLK_ENABLE;  // Enables the GPIOC clock in RCC
+
+  //Set up a config struct to pass into initialization
+  RCC->AHBENR |= RCC_AHBENR_GPIOCEN;
+GPIO_InitTypeDef initStr = {GPIO_PIN_8 | GPIO_PIN_9,
+	GPIO_MODE_OUTPUT_PP,
+	GPIO_SPEED_FREQ_LOW,
+	GPIO_NOPULL};
+	GPIOC -> MODER |= GPIO_MODER_MODER6_0; // set MODER to 1
+	GPIOC -> MODER &= ~GPIO_MODER_MODER6_1;
+	GPIOC -> OSPEEDR |= GPIO_OSPEEDR_OSPEEDR6_0; // set speed to low
+	GPIOC -> PUPDR &= ~GPIO_PUPDR_PUPDR6; // set pullup reGS
+	
+	GPIOC -> MODER |= GPIO_MODER_MODER7_0;
+
+	GPIOC -> MODER &= ~GPIO_MODER_MODER7_1;
+	GPIOC -> OSPEEDR |= GPIO_OSPEEDR_OSPEEDR7_0; 
+	GPIOC -> PUPDR &= ~GPIO_PUPDR_PUPDR7; // set pullup reg to 00
+
+  //assert(GPIO->MODER == 0x00005500); 
+
+  HAL_GPIO_Init(GPIOC, &initStr); // Intialize PINS PC8 and 9
+  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_8, GPIO_PIN_SET); //Start PC8 High
+	
 
   while (1)
-  {
- 
-  }
-  return -1;
+{
+    HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_8);
+    HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_9);
+    HAL_Delay(2000);
+}
+
 }
 
 /**
